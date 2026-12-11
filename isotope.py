@@ -603,7 +603,7 @@ def analyse_file(filepath, out, depth=0, max_depth=5, modules=None):
         if ioc_hits:
             for hit in ioc_hits:
                 out.add_finding(
-                    title=f"Known malicious file hash ({hit.get('classification', 'SUSPECTED')})",
+                    title=f"File Analysis: Known malicious file hash ({hit.get('classification', 'SUSPECTED')})",
                     risk="CRITICAL" if hit.get("classification") == "KNOWN_MALICIOUS" else "HIGH",
                     description=f"File {filepath.name} matches a known threat indicator.\n"
                                 f"Hash: {hashes.get('sha256', '')}\n"
@@ -641,7 +641,7 @@ def analyse_file(filepath, out, depth=0, max_depth=5, modules=None):
 
         if entropy_result["assessment"] in ("likely_encrypted", "possibly_encrypted"):
             out.add_finding(
-                title=f"{'Encrypted' if entropy_result['assessment'] == 'likely_encrypted' else 'Possibly encrypted'} file detected",
+                title=f"File Analysis: {'Encrypted' if entropy_result['assessment'] == 'likely_encrypted' else 'Possibly encrypted'} file detected",
                 risk="MEDIUM" if entropy_result["assessment"] == "likely_encrypted" else "LOW",
                 description=f"File {filepath.name} has {'high' if entropy_result['assessment'] == 'likely_encrypted' else 'elevated'} "
                             f"entropy ({entropy_result['overall_entropy']:.4f}), suggesting encryption.\n"
@@ -774,7 +774,7 @@ def analyse_file(filepath, out, depth=0, max_depth=5, modules=None):
 
         if binary_result.get("packers"):
             out.add_finding(
-                title=f"Packed/obfuscated executable detected ({', '.join(binary_result['packers'])})",
+                title=f"File Analysis: Packed/obfuscated executable detected ({', '.join(binary_result['packers'])})",
                 risk="MEDIUM",
                 description=f"File {filepath.name} appears to be packed with: {', '.join(binary_result['packers'])}. "
                             f"Packed executables are commonly used by malware to evade detection.",
@@ -871,7 +871,7 @@ def analyse_file(filepath, out, depth=0, max_depth=5, modules=None):
                 out.log(f"[certificate] {filepath.name} — parsed with keys: {list(cert_result.keys())}")
             if cert_result.get("key_bits") and cert_result["key_bits"] < 2048:
                 out.add_finding(
-                    title=f"Weak cryptographic key ({cert_result['key_bits']} bits)",
+                    title=f"File Analysis: Weak cryptographic key ({cert_result['key_bits']} bits)",
                     risk="HIGH",
                     description=f"Certificate/key in {filepath.name} uses only {cert_result['key_bits']}-bit key. "
                                 f"Keys under 2048 bits are considered weak.",
